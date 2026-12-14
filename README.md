@@ -48,6 +48,7 @@ Rollback: flash `prebuilt/vendor_boot-160SP03.img` the same way.
 - Data decryption (FBE, Trustonic)
 - MTP, adb
 - Backup / Restore (Data, Boot, Init Boot, Vendor Boot, Super) with digest check; restore Super only on the same firmware
+- USB-OTG storage (exFAT; pick `usb_otg 1` in Select Storage)
 - Wipe, Install Image (active slot)
 - File manager, Terminal, nano, App Manager
 - Reboot to System / Recovery / Bootloader, Power + Volume Up entry
@@ -56,9 +57,7 @@ Rollback: flash `prebuilt/vendor_boot-160SP03.img` the same way.
 
 - Format Data (refused safely; use factory reset in Android)
 - Zip install (untested), ADB sideload
-- "Install Recovery Ramdisk" is refused (the button is still shown)
 - Other-slot writes (slot switch, flash to both slots, OTA/payload zips) are disabled by design; for a GSI use DSU or the stock recovery's fastbootd
-- USB-OTG storage (tested on the Note 50x; pick `usb_otg 1`)
 
 ## Credits
 
