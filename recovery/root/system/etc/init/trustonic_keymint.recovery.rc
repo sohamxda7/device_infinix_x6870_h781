@@ -1,0 +1,99 @@
+# Trustonic TEE stack for decryption, laid out like the vienna (X6728) tree but with the start order fixed.
+# The service lines follow the stock vendor rc text (vendor etc/init/trustonic.rc,
+# android.hardware.gatekeeper-service.trustonic.rc, android.hardware.security.keymint@3.0-service.trustonic.rc)
+# with these differences: mobicore has no `class core` and no `priority -20`; gatekeeper has no class and adds
+# disabled, setenv and seclabel; KeyMint runs as user root, group root (stock: class early_hal, user system, group
+# system) and adds disabled, setenv and seclabel.
+# The KeyMint text is the one that ran in the phone tests. NOT used: --sfs-reformat, restorecon, Transsion mkdirs (keybox/paytrigger/startPara),
+# tee@1.1-service, hwservicemanager-bound starts, `interface` lines (no start-on-demand before the daemon
+# is ready).
+#
+# Persist handling, begin (persist mount, mobicore start and the decrypt-time persist handling, up to the matching end line)
+on init
+    mkdir /mnt/vendor 0755 root system
+    mkdir /mnt/vendor/persist 0771 system system
+    # the daemon's second store; in recovery /data is still the ramdisk dir here (real /data is mounted over it later)
+    mkdir /data/vendor/mcRegistry 0775 system system
+
+on fs
+    chown system system /dev/mobicore
+    chmod 0600 /dev/mobicore
+    chown system system /dev/mobicore-user
+    chmod 0666 /dev/mobicore-user
+    # Stock options (type ext4, flags nosuid nodev noatime, data noauto_da_alloc,commit=1,nodelalloc).
+    # Mounted BEFORE the daemon starts (starting the daemon first is racy).
+    # No /persist line exists in recovery.fstab or twrp.flags: OrangeFox code itself never touches persist; this rc mounts it read-write at start and remounts it read-only after decrypt (see below).
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist nosuid nodev noatime noauto_da_alloc,commit=1,nodelalloc
+    start mobicore
+    # KeyMint does NOT wait for ro.vendor.trustonic.ready: stock has no such gate (class early_hal) and this
+    # service also runs without the daemon. Order kept: persist mounted, then mobicore, then KeyMint.
+    # Gatekeeper stays gated on the daemon's ready property below.
+    start vendor.keymint-trustonic
+
+# stock text, class line replaced by `disabled` (explicit start above), `priority -20` dropped and seclabel added (recovery ramdisk has no vendor domains)
+service mobicore /vendor/bin/mcDriverDaemon --P1 /mnt/vendor/persist/mcRegistry \
+	-r /vendor/app/mcRegistry/06090000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/020f0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/05120000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/05120000000000000000000000000001.drbin \
+	-r /vendor/app/mcRegistry/05160000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/020b0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/05070000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/030b0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/03100000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/030c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/031c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/032c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/033c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/034c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/035c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/036c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/037c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/40188311faf343488db888ad39496f9a.drbin \
+	-r /vendor/app/mcRegistry/070c0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/090b0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/0f5eed3c3b5a47afacca69a84bf0efad.drbin \
+	-r /vendor/app/mcRegistry/07060000000000000000000000007169.drbin \
+	-r /vendor/app/mcRegistry/4be4f7dc1f2c11e5b5f7727283247c7f.drbin \
+	-r /vendor/app/mcRegistry/08070000000000000000000000008270.drbin \
+	-r /vendor/app/mcRegistry/07070000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/07407000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/9073f03a9618383bb1856eb3f990babd.drbin \
+	-r /vendor/app/mcRegistry/6b3f5fa0f8cf55a7be2582587d62d63a.drbin \
+	-r /vendor/app/mcRegistry/5020170115e016302017012521300000.drbin \
+	-r /vendor/app/mcRegistry/050d0000000000000000000000000000.drbin \
+	-r /vendor/app/mcRegistry/07210000000000000000000000000000.drbin
+    user system
+    group system
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64
+    seclabel u:r:recovery:s0
+
+# stock: `on property:ro.vendor.trustonic.ready=true start vendor.gatekeeper-default` (set by the daemon). Gatekeeper only.
+on property:ro.vendor.trustonic.ready=true
+    start vendor.gatekeeper-default
+
+# After decryption: make persist read-only. The sync line below fails harmlessly on every boot (init cannot start the exec
+# service from the rootfs shell: dmesg run 2, 19.200918, "has incorrect label or no domain transition"); the remount
+# that follows did run (dmesg 19.206432: "EXT4-fs (sdc10): re-mounted"), so the EBUSY worry did not occur in the tests.
+# The sync line stays because it is part of the phone-tested image.
+on property:twrp.all.users.decrypted=true
+    exec - root root -- /system/bin/sh -c "sync"
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist remount ro nosuid nodev noatime
+# Persist handling, end
+
+# Gatekeeper HAL (AIDL V1, stock). Stock `user system`.
+service vendor.gatekeeper-default /vendor/bin/hw/android.hardware.gatekeeper-service.trustonic
+    user system
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64
+    seclabel u:r:recovery:s0
+
+# KeyMint 3.0 HAL: text as it ran in the phone tests (user root, no interface line, vendor path); it differs from stock as listed at the top.
+# Only change: started by `start vendor.keymint-trustonic` in `on fs` (after the persist mount and `start mobicore`) instead of a readiness gate.
+service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustonic
+    user root
+    group root
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64
+    seclabel u:r:recovery:s0
