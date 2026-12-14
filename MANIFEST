@@ -1,14 +1,13 @@
 #! STATUS FINAL
-#! NORM-SHA256 4e6b8d73dfd118001de6a50f36d5b282caf8c0730bf6bb6023ac5b2f99735cc4
-#! RAMDISK-SHA256 bb1bd57bfb483f5ed453b4d19ae8ff00d88a14d63bc1d95106e8b2d78ca1357a
-#! SEED-SHA256 98a43323f414e91e3a3a93619bc2967bd71d541090ec433cbe217fd1a5868ac7
-#! BUILD-RECORD-SHA256 24048053d7ab50cba4bbb66ce27da9829c93e05503a002a2275025793efd2e64
-#! COMMON_COMMIT a3b5d71d2fb1e0781958b40d881dff95a4aba44c
-#! REVIEW-SHA256 099386275c444e995073f3910dd4e40678e87b5cf1c6391d6d9b7fdd6f137b69
-#! RECOVERY-SHA256 4c754ee4414c30ce3718784be8ac6542a4069b44b5d8d3f4b071d4e0c250ad80
+#! NORM-SHA256 076033271aed71a7d6802796234b57bccab95741de2591498effa1beb6f5871a
+#! RAMDISK-SHA256 4989d90e66f8e3a4320253ac3d262cf3dcb7718010dd5e42ce059aaaa97a39ad
+#! SEED-SHA256 7d1d1a38cffd0a89ced5575698bc68788e9026a068062231f97fae5a1f206052
+#! BUILD-RECORD-SHA256 e1920eccd022b0940a1408f1fb0f4b27d40e6d3743c5fe29f189f9dee6520d3c
+#! COMMON_COMMIT 72762066c52eb65fb42ed1b8caafa289b6a39d24
+#! REVIEW-SHA256 e3c59d0cfc8a3d31a047e23d8e06c244e83a0f9a500dd685b48af92beaf57a89
+#! RECOVERY-SHA256 fab826052f796a5c7764ed7b79d7a37486c085f1f81741ec22445c4ae428cd3f
 #! ATTESTATION none
 FFiles	d	040755	0:0	-	pin
-FFiles/OF_DelFRP	d	040755	0:0	-	pin
 FFiles/OF_DelFiles	d	040755	0:0	-	pin
 FFiles/OF_DelFiles/OF_DelFiles.zip	f	100644	0:0	c06d1d75b4fbafe12510eb6477a10cd8b955374255093a7dc867272e5ea9f611	pin
 FFiles/OF_DelThemes	d	040755	0:0	-	pin
@@ -17,7 +16,6 @@ FFiles/OF_Del_Survival	d	040755	0:0	-	pin
 FFiles/OF_Del_Survival/OF_Del_Survival.zip	f	100644	0:0	ad302e36797fab8652eadcff09bd3ddb7fc8fa3de03beaecdb45177c4195d9f0	pin
 FFiles/OF_Dynamic	d	040755	0:0	-	pin
 FFiles/OF_Dynamic/dynamic-partition-functions.sh	f	100644	0:0	d1b50791858919732141fb962986b06eae769211358cc6eb635f1827e7b2b413	pin
-FFiles/OF_avb10	d	040755	0:0	-	pin
 FFiles/OF_avb20	d	040755	0:0	-	pin
 FFiles/OF_avb20/OF_avb20.sh	f	100644	0:0	0e8a05ee82c884ec540f83bf4955573b8226ca95f8f6630df2111a1eae96b9b2	pin
 FFiles/OF_backup_settings	d	040755	0:0	-	pin
@@ -27,7 +25,6 @@ FFiles/OF_bind_internal/OF_bind_internal.zip	f	100644	0:0	2e6d87afada33ede756523
 FFiles/OF_bind_internal/README.txt	f	100644	0:0	9b1e109b46cf24a15b44b0adb46cdc958eac8f2322c0efce08572da1e834ca98	pin
 FFiles/OF_reset	d	040755	0:0	-	pin
 FFiles/OF_reset/OF_reset.zip	f	100644	0:0	e945680fd4dc20d960d151543b8f0dd52b5ca6c643c009261217ea0bbaeb902a	pin
-FFiles/OF_verity_crypt	d	040755	0:0	-	pin
 FFiles/Tools	d	040755	0:0	-	pin
 FFiles/Tools/system_sar_mount	d	040755	0:0	-	pin
 FFiles/Tools/system_sar_mount/README.txt	f	100644	0:0	f93875234cf389b679112b9322e826f1357db8ef1a044589d582b284c5499324	pin
@@ -359,7 +356,7 @@ system/bin/readelf	l	120755	0:0	toybox	pin
 system/bin/readlink	l	120755	0:0	toybox	pin
 system/bin/realpath	l	120755	0:0	toybox	pin
 system/bin/reboot	f	100755	0:0	e357fff230c37c9c938c93073ee610b0b67ec37275a6c8c9112670266f4cd353	pin
-system/bin/recovery	f	100755	0:0	4c754ee4414c30ce3718784be8ac6542a4069b44b5d8d3f4b071d4e0c250ad80	pin
+system/bin/recovery	f	100755	0:0	fab826052f796a5c7764ed7b79d7a37486c085f1f81741ec22445c4ae428cd3f	pin
 system/bin/renice	l	120755	0:0	toybox	pin
 system/bin/resetprop	f	100755	0:0	0cfc891684d02f28d42f0f94a1c1c9031d2ae325581d2831bbf964ca5e97b93a	pin
 system/bin/resize2fs	f	100755	0:0	e22ae7cba167b8e3c5c17dfe3b8df90b26dc455beec7bb7e939aa0df430eed4d	pin
@@ -3902,7 +3899,7 @@ twres/pages/dialogs.xml	f	100644	0:0	f1896b787d202a04941ef71d98f6a9f0c0bd71b811c
 twres/pages/dummy.xml	f	100644	0:0	8f8d735a2bbab95aafe1c67ee64edcfc0683577dd7495fd6254ad4b80fa8e375	pin
 twres/pages/files.xml	f	100644	0:0	279dce2d6c273355f2d47b3e721aa3f3972b95c34ec1f7d728e6547d991c859e	pin
 twres/pages/fox.xml	f	100644	0:0	abf517a44d257101c2574fdf811aed6ce10522e10a3ee2dd3191c883ddefe318	pin
-twres/pages/install.xml	f	100644	0:0	63189ef03e7ce68a9c4f28efdbd4fdb340376f7be4ad911c3dd54436db53ac13	pin
+twres/pages/install.xml	f	100644	0:0	a095fe760c6e9c7a62c147e123f9e0e3f63af51b26f072e0dfb2221e8baf023e	pin
 twres/pages/main.xml	f	100644	0:0	87ad787499d5c4146842c5464cd5cf1caf1ca90e0c810850a6a8df36058e2f4b	pin
 twres/pages/mount.xml	f	100644	0:0	541f65f3a6eb8b2dacc8084f9c38a916b8e64d822abd30ef422aa7c263c3ce2b	pin
 twres/pages/pass.xml	f	100644	0:0	24ac6730a93bba625a6399564982e673607c536c0c3f887c0c14d9a18322be93	pin
