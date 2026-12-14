@@ -1,0 +1,13 @@
+# Build output and local files
+out/
+*.img
+!prebuilt/vendor_boot-160SP03.img
+*.swp
+*~
+
+# Python and patch leftovers
+__pycache__/
+*.pyc
+*.orig
+*.rej
+*.bak
